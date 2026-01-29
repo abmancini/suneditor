@@ -46,6 +46,10 @@ import pageNavigator from './input/pageNavigator';
 // popup
 import anchor from './popup/anchor';
 
+//klabel
+import klabel from './modal/klabel';
+
+
 export {
 	blockquote,
 	exportPDF,
@@ -81,6 +85,7 @@ export {
 	fontSize,
 	pageNavigator,
 	anchor,
+	klabel
 };
 export default {
 	blockquote,
@@ -117,4 +122,5 @@ export default {
 	fontSize,
 	pageNavigator,
 	anchor,
+	klabel
 };

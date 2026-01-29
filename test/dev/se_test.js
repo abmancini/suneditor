@@ -57,7 +57,7 @@ import { getClientSize } from '../../src/helper/dom/domUtils';
 // , 'dir_ltr', 'dir_rtl', 'list'
 const bl = [
 	// full size
-	['undo', 'redo', '|', 'dir', 'newDocument', 'selectAll', 'save', 'preview', 'print', 'exportPDF'],
+	['klabel','undo', 'redo', '|', 'dir', 'newDocument', 'selectAll', 'save', 'preview', 'print', 'exportPDF'],
 	'|',
 	['blockquote', '|', 'blockStyle', 'font', 'fontSize', '|', 'paragraphStyle', 'textStyle'],
 	'|',
