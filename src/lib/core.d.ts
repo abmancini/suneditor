@@ -693,6 +693,7 @@ export default class SunEditor {
     onPaste: (e: Event, cleanData: string, maxCharCount: number, core: Core) => boolean | string;
     onCopy: (e: Event, clipboardData: any, core: Core) => boolean;
     onCut: (e: Event, clipboardData: any, core: Core) => boolean;
+    onPasteMath: (e: Event, core: Core) => void;
 
     /**
      * @description Called just after the save was executed.
@@ -919,6 +920,39 @@ export default class SunEditor {
      * @returns
      */
     onAudioUploadError: (errorMessage: string, result: any, core: Core) => boolean;
+
+    /**
+     * @description Called when the audio image delete before.
+     * "false" is returned, the event will be aborted.
+     * @param targetElement target element
+     * @param container target's container
+     * @param dataIndex target's dataIndex
+     * @param core Core object
+     * @returns {boolean|undefined}
+     */
+    onAudioDeleteBefore: (targetElement: Element, container: Element, dataIndex: number, core: Core) => boolean;
+
+    /**
+     * @description Called when the image image delete before.
+     * "false" is returned, the event will be aborted.
+     * @param targetElement target element
+     * @param container target's container
+     * @param dataIndex target's dataIndex
+     * @param core Core object
+     * @returns {boolean|undefined}
+     */
+    onImageDeleteBefore: (targetElement: Element, container: Element, dataIndex: number, core: Core) => boolean;
+
+    /**
+     * @description Called when the image image delete before.
+     * "false" is returned, the event will be aborted.
+     * @param targetElement target element
+     * @param container target's container
+     * @param dataIndex target's dataIndex
+     * @param core Core object
+     * @returns {boolean|undefined}
+     */
+    onVideoDeleteBefore: (targetElement: Element, container: Element, dataIndex: number, core: Core) => boolean;
 
     /**
      * @description Called when the audio upload failed

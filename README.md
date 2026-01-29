@@ -1,6 +1,7 @@
 # SunEditor
 Vanilla javascript based WYSIWYG web editor, with no dependencies.
 SunEditor supports IE11 and all modern browsers with no dependencies and polyfill.
+Coded based on ES5 in supported by IE11.
 
 #### Demo : <a href="http://suneditor.com" target="_blank">suneditor.com</a>
 
@@ -390,6 +391,8 @@ plugins: [
 // * {custom_plugin, ...plugins}
 
 // Values
+strictMode      : Option to disable clean mode, which checks the styles, classes, etc. of the editor content.   default : false {Boolean}
+strictHTMLValidation : Enforces strict HTML validation based on the editor`s policy. Applies to methods like setContents to ensure content compliance when enabled. default: true {Boolean}
 lang            : language object.   default : en {Object}
 defaultTag      : Specifies default tag name of the editor.     default: 'p' {String}
 textTags        : You can change the tag of the default text button.   default: { bold: 'STRONG', underline: 'U', italic: 'EM', strike: 'DEL' }
@@ -690,6 +693,16 @@ imageMultipleFile: If true, multiple images can be selected.    default: false {
 imageAccept      : Define the "accept" attribute of the input.  default: "*" {String}
                    ex) "*" or ".jpg, .png .."
 // Image - image gallery
+imageGalleryData    : Direct JSON data without making server requests.  default: null {Array}
+                          ex) [
+                                {
+                                    "src": "/download/editorImg/test_image.jpg", // @Require
+                                    "thumbnail": "/download/editorImg/test_thumbnail.jpg", // @Option - Thumbnail image to be displayed in the image gallery.
+                                    "name": "Test image", // @Option - default: src.split('/').pop()
+                                    "alt": "Alt text", // @Option - default: src.split('/').pop()
+                                    "tag": "Tag name" // @Option
+                                }
+                            ]
 imageGalleryUrl     : The url of the image gallery, if you use the image gallery.
                       When "imageUrlInput" is true, an image gallery button is created in the image modal.
                       You can also use it by adding "imageGallery" to the button list.   default: null {String}
@@ -737,6 +750,10 @@ youtubeQuery    : The query string of a YouTube embedded URL.        default: ''
                   It takes precedence over the value user entered.
                   ex) 'autoplay=1&mute=1&enablejsapi=1&controls=0&rel=0&modestbranding=1'
                     // https://developers.google.com/youtube/player_parameters
+vimeoQuery      : The query string of a Vimeo embedded URL.            default: '' {String}
+                  It takes precedence over the value user entered.
+                  ex) 'autoplay=1&muted=1'
+                    // https://help.vimeo.com/hc/en-us/articles/12426260232977-Player-parameters-overview
 videoFileInput  : Choose whether to create a file input tag in the video upload window.  default: false {Boolean}
 videoUrlInput   : Choose whether to create a video url input tag in the video upload window.
                   If the value of videoFileInput is false, it will be unconditionally.   default: true {Boolean}
@@ -1173,6 +1190,13 @@ editor.onload = function (core, reload) {
  * core: Core object
  */
 editor.onPaste = function (e, cleanData, maxCharCount, core) { console.log('onPaste', e) }
+
+/**
+ * paste event on math plugin
+ * e: Event object
+ * core: Core object
+ */
+editor.onPasteMath = function (e, core) { console.log('onPasteMath', e) }
 
 // Copy event.
 // Called before the editor's default event action.

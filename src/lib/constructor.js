@@ -84,6 +84,11 @@ export default {
         const resize_back = doc.createElement('DIV');
         resize_back.className = 'se-resizing-back';
 
+        /// focus temp
+        const focusTemp = doc.createElement('INPUT');
+        focusTemp.tabIndex = -1;
+        focusTemp.style.cssText = 'position: fixed !important; top: -10000px !important; display: block !important; width: 0 !important; height: 0 !important; margin: 0 !important; padding: 0 !important;';
+
         // toolbar container
         const toolbarContainer = options.toolbarContainer;
         if (toolbarContainer) {
@@ -109,6 +114,7 @@ export default {
         relative.appendChild(line_breaker);
         relative.appendChild(line_breaker_t);
         relative.appendChild(line_breaker_b);
+        relative.appendChild(focusTemp);
         if (resizing_bar && !resizingBarContainer) relative.appendChild(resizing_bar);
         top_div.appendChild(relative);
 
@@ -135,7 +141,8 @@ export default {
                 _lineBreaker_b: line_breaker_b,
                 _resizeBack: resize_back,
                 _stickyDummy: sticky_dummy,
-                _arrow: arrow
+                _arrow: arrow,
+                _focusTemp: focusTemp
             },
             options: options,
             plugins: tool_bar.plugins,
@@ -307,6 +314,7 @@ export default {
         
         if (!options.iframe) {
             wysiwygDiv.setAttribute('contenteditable', true);
+            wysiwygDiv.setAttribute('autocorrect', "off");
             wysiwygDiv.setAttribute('scrolling', 'auto');
             for (let key in options.iframeAttributes) {
                 wysiwygDiv.setAttribute(key, options.iframeAttributes[key]);
@@ -407,6 +415,8 @@ export default {
         }
         options.plugins = plugins;
         /** Values */
+        options.strictMode = options.strictMode !== false;
+        options.strictHTMLValidation = options.strictHTMLValidation !== false;
         options.lang = options.lang || _defaultLang;
         options.value = typeof options.value === 'string' ? options.value : null;
         options.allowedClassNames = new util._w.RegExp((options.allowedClassNames && typeof options.allowedClassNames === 'string' ? options.allowedClassNames + '|' : '') + '^__se__|se-|katex');
@@ -533,6 +543,7 @@ export default {
         options.imageMultipleFile = !!options.imageMultipleFile;
         options.imageAccept = (typeof options.imageAccept !== 'string' || options.imageAccept.trim() === "*") ? 'image/*' : options.imageAccept.trim() || 'image/*';
         /** Image - image gallery */
+        options.imageGalleryData = options.imageGalleryData || null;
         options.imageGalleryUrl = typeof options.imageGalleryUrl === 'string' ? options.imageGalleryUrl : null;
         options.imageGalleryHeader = options.imageGalleryHeader || null;
         /** Video */
@@ -548,6 +559,7 @@ export default {
         options.videoRatio = (util.getNumber(options.videoRatio, 4) || 0.5625);
         options.videoRatioList = !options.videoRatioList ? null : options.videoRatioList;
         options.youtubeQuery = (options.youtubeQuery || '').replace('?', '');
+        options.vimeoQuery = (options.vimeoQuery || '').replace('?', '');
         options.videoFileInput = !!options.videoFileInput;
         options.videoUrlInput = (options.videoUrlInput === undefined || !options.videoFileInput) ? true : options.videoUrlInput;
         options.videoUploadHeader = options.videoUploadHeader || null;

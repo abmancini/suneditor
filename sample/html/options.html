@@ -68,6 +68,8 @@
     <article class="markdown-body entry-content">
         <div style="background-color: #f3f3f3; padding: 4px 20px 20px 20px;">
             <h4 style="color: #b94a48;">--Value</h4>
+            <label><input type="checkbox" id="strictMode" checked>&nbsp;&nbsp;strictMode&nbsp;&nbsp;&nbsp;</label><br><br>
+            <label><input type="checkbox" id="strictHTMLValidation" checked>&nbsp;&nbsp;strictHTMLValidation&nbsp;&nbsp;&nbsp;</label><br><br>
             <label><input type="checkbox" id="defaultTag">&nbsp;&nbsp;defaultTag&nbsp;&nbsp;&nbsp;</label>
             <input type="text" id="defaultTag_value" placeholder="String ('p', 'div'..)"></input>
             <br><br>
@@ -126,22 +128,26 @@
             <label>Language&nbsp;&nbsp;</label>
             <select id="language">
                 <option value="ckb">ckb</option>
+                <option value="cs">cs</option>
                 <option value="da">da</option>
                 <option value="de">de</option>
                 <option value="en" selected>en</option>
                 <option value="es">es</option>
                 <option value="fr">fr</option>
                 <option value="he">he</option>
+                <option value="hu">hu</option>
                 <option value="it">it</option>
                 <option value="ja">ja</option>
                 <option value="ko">ko</option>s
                 <option value="lv">lv</option>
+                <option value="nl">nl</option>
                 <option value="pl">pl</option>
                 <option value="pt_br">pt_br</option>
                 <option value="ro">ro</option>
                 <option value="ru">ru</option>
                 <option value="se">se</option>
                 <option value="ua">ua</option>
+                <option value="ur">ur</option>
                 <option value="zh_cn">zh_cn</option>
             </select>
             <br><br>
@@ -338,6 +344,30 @@
             <input type="text" id="imageAccept_value" placeholder='String( * or .jpg, .png...)'>
             <br>
             <h4 style="color: #b94a48;">--image gallery</h4>
+            <label><input type="checkbox" id="imageGalleryData">&nbsp;&nbsp;imageGalleryData</label><br>
+            <textarea type="text" id="imageGalleryData_value" placeholder="Array" style="width: 300px; height: 120px;">
+[
+        {
+            "src": "http://suneditor.com/docs/cat.jpg",
+            "name": "Tabby",
+            "alt": "Tabby",
+            "tag": "Cat"
+        },
+        {
+            "src": "http://suneditor.com/docs/cat1.jpg",
+            "name": "Cat paw",
+            "alt": "Cat paw",
+            "tag": "Cat"
+        },
+        {
+            "src": "http://suneditor.com/docs/cat2.jpg",
+            "name": "Cat",
+            "alt": "Cat",
+            "tag": "Cat"
+        }
+]
+            </textarea>
+            <br><br>
             <label><input type="checkbox" id="imageGalleryUrl" checked>&nbsp;&nbsp;imageGalleryUrl</label>
             <input type="text" id="imageGalleryUrl_value" placeholder="String(URL address)" style="width: 200px" value="https://etyswjpn79.execute-api.ap-northeast-1.amazonaws.com/suneditor-demo">
             <label><input type="checkbox" id="imageGalleryHeader">&nbsp;&nbsp;imageGalleryHeader</label>
@@ -564,23 +594,28 @@
 </style>
 <!-- languages -->
 <script src="../../src/lang/ckb.js"></script>
+<script src="../../src/lang/cs.js"></script>
 <script src="../../src/lang/da.js"></script>
 <script src="../../src/lang/de.js"></script>
 <script src="../../src/lang/en.js"></script>
 <script src="../../src/lang/es.js"></script>
 <script src="../../src/lang/fr.js"></script>
 <script src="../../src/lang/he.js"></script>
+<script src="../../src/lang/hu.js"></script>
 <script src="../../src/lang/it.js"></script>
 <script src="../../src/lang/ja.js"></script>
 <script src="../../src/lang/ko.js"></script>
 <script src="../../src/lang/lv.js"></script>
+<script src="../../src/lang/nl.js"></script>
 <script src="../../src/lang/pl.js"></script>
 <script src="../../src/lang/pt_br.js"></script>
 <script src="../../src/lang/ro.js"></script>
 <script src="../../src/lang/ru.js"></script>
 <script src="../../src/lang/se.js"></script>
 <script src="../../src/lang/ua.js"></script>
+<script src="../../src/lang/ur.js"></script>
 <script src="../../src/lang/zh_cn.js"></script>
+
 <script>
 var langSelect = document.getElementById('language');
 var modeSelect = document.getElementById('mode');
@@ -601,6 +636,8 @@ function sun_create () {
     imageTable.innerHTML = '';
 
     var options = {
+        strictMode: document.getElementById('strictMode').checked ? undefined : false,
+        strictHTMLValidation: document.getElementById('strictHTMLValidation').checked ? undefined : false,
         defaultTag: document.getElementById('defaultTag').checked ? document.getElementById('defaultTag_value').value : undefined,
         textTags: document.getElementById('textTags').checked ? {
             bold: 'b',
@@ -688,6 +725,7 @@ function sun_create () {
         imageMultipleFile: document.getElementById('imageMultipleFile').checked ? true : undefined,
         imageUploadSizeLimit: document.getElementById('imageUploadSizeLimit').checked ? document.getElementById('imageUploadSizeLimit_value').value : undefined,
         imageAccept: document.getElementById('imageAccept').checked ? document.getElementById('imageAccept_value').value : undefined,
+        imageGalleryData: document.getElementById('imageGalleryData').checked ? JSON.parse(document.getElementById('imageGalleryData_value').value) : undefined,
         imageGalleryUrl: document.getElementById('imageGalleryUrl').checked ? document.getElementById('imageGalleryUrl_value').value : undefined,
         imageGalleryHeader: document.getElementById('imageGalleryHeader').checked ? JSON.parse(document.getElementById('imageGalleryHeader_value').value) : undefined,
         videoResizing: document.getElementById('videoResizing').checked ? undefined : false,
