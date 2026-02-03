@@ -103,7 +103,18 @@ class KLabel extends PluginModal {
 	}
 
 	create(notText) {
+
+		const FigureEl = dom.utils.createElement('FIGURE', { class: 'se-flex-component se-input-component' });
+
 		const oA = /** @type {HTMLDivElement} */ (dom.utils.createElement('div'));
+
+		//const vv= dom.utils.createElement(selectedFormats[0].nodeName, null, testB);
+		if(null != oA.parentNode) {
+			oA.parentNode.insertBefore(FigureEl, oA);
+		}
+		FigureEl.appendChild(oA);
+
+
 		// @ts-ignore
 		const w = this.#larghezzaElementTarget.value;
 		if (null == w || w <= 0) {
@@ -117,18 +128,21 @@ class KLabel extends PluginModal {
 		// @ts-ignore
 		const selectVal = this.#larghezzaSelectTarget.value;
 		if ('perc' == selectVal) {
-			oA.style.width = w+'%';
+			FigureEl.style.width = w+'%';
 		} else {
-			oA.style.width = w+'px';
+			FigureEl.style.width = w+'px';
 		}
-		oA.style.height = h+'px';
+		FigureEl.style.height = h+'px';
 		oA.style.lineHeight = h+'px';
-		oA.style.textAlign = 'center';
-		oA.style.backgroundColor = '#f0f0f0';
-		oA.style.border = '1px solid lightgray';
+		// oA.style.textAlign = 'center';
+		FigureEl.style.backgroundColor = '#f0f0f0';
+		// oA.style.border = '1px solid lightgray';
 		oA.classList.add('rect');
+		oA.classList.add('sun-myrect');
+		oA.classList.add('sun-editor-editable');
 		oA.innerHTML = 'ETICHETTA';
-		return oA;
+
+		return FigureEl;
 	}
 	/**
 	 * @hook Modules.Modal
@@ -140,8 +154,10 @@ class KLabel extends PluginModal {
 		if (!this.isUpdateState) {
 			const selectedFormats = this.format.getLines(); //In che sezione ci troviamo
 			//console.log('Formats: ', selectedFormats);
+
 			if (selectedFormats.length > 1) {
-				if (!this.html.insertNode(dom.utils.createElement(selectedFormats[0].nodeName, null, testB), { afterNode: null, skipCharCount: false })) return true;
+				if (!this.html.insertNode(dom.utils.createElement(selectedFormats[0].nodeName, null, testB), { afterNode: null, skipCharCount: false }))
+					return true;
 			} else {
 				if (!this.html.insertNode(testB, { afterNode: null, skipCharCount: false })) return true;
 			}
@@ -151,30 +167,38 @@ class KLabel extends PluginModal {
 			const textNode = this.controller.currentTarget.childNodes[0];
 			const currentTarget = this.controller.currentTarget;
 			//console.log('NODE: ', this.controller.currentTarget);
-			// @ts-ignore
-			const w = this.#larghezzaElementTarget.value;
-			if (null == w || w <= 0) {
-				//console.log('vuoto W '+w);
-				return null;
-			}
-			// @ts-ignore
-			const h = this.#altezzaElementTarget.value;
-			if (null == h || h <= 0) {
-				//console.log('vuoto H '+h);
-				return null;
-			}
-			// @ts-ignore
-			const selectVal = this.#larghezzaSelectTarget.value;
-			if ('perc' == selectVal) {
-				currentTarget.style.width = w+'%';
-			} else {
-				currentTarget.style.width = w+'px';
-			}
-			//currentTarget.style.width = w+'px';
-			currentTarget.style.height = h+'px';
-			currentTarget.style.lineHeight = h+'px';
+			//console.log('PARENT: ', this.controller.currentTarget.parentNode);
+			const parentN=this.controller.currentTarget.parentNode;
+			if(parentN) {
+				// @ts-ignore
+				const w = this.#larghezzaElementTarget.value;
+				if (null == w || w <= 0) {
+					//console.log('vuoto W '+w);
+					return null;
+				}
+				// @ts-ignore
+				const h = this.#altezzaElementTarget.value;
+				if (null == h || h <= 0) {
+					//console.log('vuoto H '+h);
+					return null;
+				}
+				// @ts-ignore
+				const selectVal = this.#larghezzaSelectTarget.value;
+				if ('perc' == selectVal) {
+					// @ts-ignore
+					parentN.style.width = w+'%';
+				} else {
+					// @ts-ignore
+					parentN.style.width = w+'px';
+				}
+				//currentTarget.style.width = w+'px';
+				// @ts-ignore
+				parentN.style.height = h+'px';
+				// @ts-ignore
+				parentN.style.lineHeight = h+'px';
 
-			this.selection.setRange(textNode, 0, textNode, textNode.textContent.length);
+				this.selection.setRange(textNode, 0, textNode, textNode.textContent.length);
+			}
 		}
 
 		this.history.push(false);
