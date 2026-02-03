@@ -1,6 +1,5 @@
 import { PluginModal } from '../../interfaces';
 import { Modal, Controller } from '../../modules/contract';
-import { ModalAnchorEditor } from '../../modules/ui';
 import { dom, numbers } from '../../helper';
 
 /**
@@ -26,7 +25,9 @@ class KLabel extends PluginModal {
 	static key = 'klabel';
 	static className = 'klabel';
 
-	#controllerATarget;
+	#larghezzaElementTarget;
+	#larghezzaSelectTarget;
+	#altezzaElementTarget;
 
 	/**
 	 * @constructor
@@ -48,25 +49,24 @@ class KLabel extends PluginModal {
 		const controllerEl = CreateHTML_controller(editor);
 
 		// members
-		const uploadUrl = typeof pluginOptions.uploadUrl === 'string' ? pluginOptions.uploadUrl : null;
 		this.target = null;
 		this.isUpdateState = false;
 		this.pluginOptions = {
 			...pluginOptions,
-			uploadUrl,
+			//uploadUrl,
 			uploadHeaders: pluginOptions.uploadHeaders || null,
 			uploadSizeLimit: numbers.get(pluginOptions.uploadSizeLimit, 0),
-			uploadSingleSizeLimit: numbers.get(pluginOptions.uploadSingleSizeLimit, 0),
+			//uploadSingleSizeLimit: numbers.get(pluginOptions.uploadSingleSizeLimit, 0),
 			acceptedFormats: typeof pluginOptions.acceptedFormats === 'string' ? pluginOptions.acceptedFormats.trim() : null,
-			enableFileUpload: !!uploadUrl,
+			//enableFileUpload: !!uploadUrl,
 		};
 
 		// modules
-		this.anchor = new ModalAnchorEditor(this.editor, modalEl, this.pluginOptions);
 		this.modal = new Modal(this, modalEl);
 		this.controller = new Controller(this, controllerEl, { position: 'bottom', disabled: false });
-
-		this.#controllerATarget = this.controller.form.querySelector('a');
+		this.#larghezzaElementTarget = /** @type {HTMLInputElement} */this.modal.form.querySelector('#larghezza');
+		this.#larghezzaSelectTarget =  /** @type {HTMLSelectElement} */this.modal.form.querySelector('#perc-select-larg');
+		this.#altezzaElementTarget = /** @type {HTMLInputElement} */this.modal.form.querySelector('#altezza');
 	}
 
 	/**
@@ -74,24 +74,14 @@ class KLabel extends PluginModal {
 	 * @type {SunEditor.Hook.Event.Active}
 	 */
 	active(element) {
-		if (dom.check.isAnchor(element) && !element.hasAttribute('data-se-non-link')) {
-			const a = this.#controllerATarget;
-			const href = element.getAttribute('href');
-			a.href = href;
-			a.textContent = a.title = element.textContent;
-			a.target = href?.startsWith('#') ? element.target : '_blank';
 
+		if (dom.check.isElement(element) && element.classList.contains('rect')) {
 			dom.utils.addClass(element, 'on');
-
-			this.anchor.set(element);
 			this.controller.open(element, null, { isWWTarget: false, initMethod: null, addOffset: null });
 			this.target = element;
-
 			return true;
 		}
-
 		this.controller.close();
-
 		return false;
 	}
 
@@ -109,29 +99,81 @@ class KLabel extends PluginModal {
 	 */
 	modalOn(isUpdate) {
 		this.isUpdateState = isUpdate;
-		this.anchor.on(isUpdate);
+//		this.anchor.on(isUpdate);
 	}
 
+	create(notText) {
+		const oA = /** @type {HTMLDivElement} */ (dom.utils.createElement('div'));
+		// @ts-ignore
+		const w = this.#larghezzaElementTarget.value;
+		if (null == w || w <= 0) {
+			return null;
+		}
+		// @ts-ignore
+		const h = this.#altezzaElementTarget.value;
+		if (null == h || h <= 0) {
+			return null;
+		}
+		// @ts-ignore
+		const selectVal = this.#larghezzaSelectTarget.value;
+		if ('perc' == selectVal) {
+			oA.style.width = w+'%';
+		} else {
+			oA.style.width = w+'px';
+		}
+		oA.style.height = h+'px';
+		oA.style.lineHeight = h+'px';
+		oA.style.textAlign = 'center';
+		oA.style.backgroundColor = '#f0f0f0';
+		oA.style.border = '1px solid lightgray';
+		oA.classList.add('rect');
+		oA.innerHTML = 'ETICHETTA';
+		return oA;
+	}
 	/**
 	 * @hook Modules.Modal
 	 * @type {SunEditor.Hook.Modal.Action}
 	 */
 	async modalAction() {
-		const oA = this.anchor.create(false);
-		if (oA === null) return false;
-
+		const testB = this.create(true);
+		if (testB === null) return false;
 		if (!this.isUpdateState) {
-			const selectedFormats = this.format.getLines();
+			const selectedFormats = this.format.getLines(); //In che sezione ci troviamo
+			//console.log('Formats: ', selectedFormats);
 			if (selectedFormats.length > 1) {
-				if (!this.html.insertNode(dom.utils.createElement(selectedFormats[0].nodeName, null, oA), { afterNode: null, skipCharCount: false })) return true;
+				if (!this.html.insertNode(dom.utils.createElement(selectedFormats[0].nodeName, null, testB), { afterNode: null, skipCharCount: false })) return true;
 			} else {
-				if (!this.html.insertNode(oA, { afterNode: null, skipCharCount: false })) return true;
+				if (!this.html.insertNode(testB, { afterNode: null, skipCharCount: false })) return true;
 			}
-
-			this.selection.setRange(oA.childNodes[0], 0, oA.childNodes[0], oA.textContent.length);
+			this.selection.setRange(testB.childNodes[0], 0, testB.childNodes[0], testB.textContent.length);
 		} else {
 			// set range
 			const textNode = this.controller.currentTarget.childNodes[0];
+			const currentTarget = this.controller.currentTarget;
+			//console.log('NODE: ', this.controller.currentTarget);
+			// @ts-ignore
+			const w = this.#larghezzaElementTarget.value;
+			if (null == w || w <= 0) {
+				//console.log('vuoto W '+w);
+				return null;
+			}
+			// @ts-ignore
+			const h = this.#altezzaElementTarget.value;
+			if (null == h || h <= 0) {
+				//console.log('vuoto H '+h);
+				return null;
+			}
+			// @ts-ignore
+			const selectVal = this.#larghezzaSelectTarget.value;
+			if ('perc' == selectVal) {
+				currentTarget.style.width = w+'%';
+			} else {
+				currentTarget.style.width = w+'px';
+			}
+			//currentTarget.style.width = w+'px';
+			currentTarget.style.height = h+'px';
+			currentTarget.style.lineHeight = h+'px';
+
 			this.selection.setRange(textNode, 0, textNode, textNode.textContent.length);
 		}
 
@@ -145,37 +187,19 @@ class KLabel extends PluginModal {
 	 */
 	modalInit() {
 		this.controller.close();
-		this.anchor.init();
+		this.init();
 	}
+	init() {
 
+	}
 	/**
 	 * @hook Modules.Controller
 	 * @type {SunEditor.Hook.Controller.Action}
 	 */
 	controllerAction(target) {
 		const command = target.getAttribute('data-command');
-
 		if (/update/.test(command)) {
 			this.modal.open();
-		} else if (/copy/.test(command)) {
-			this.html.copy(this.target);
-		} else if (/unlink/.test(command)) {
-			const sc = dom.query.getEdgeChild(
-				this.controller.currentTarget,
-				function (current) {
-					return current.childNodes.length === 0 || current.nodeType === 3;
-				},
-				false,
-			);
-			const ec = dom.query.getEdgeChild(
-				this.controller.currentTarget,
-				function (current) {
-					return current.childNodes.length === 0 || current.nodeType === 3;
-				},
-				true,
-			);
-			this.selection.setRange(sc, 0, ec, ec.textContent.length);
-			this.inline.apply(null, { stylesToModify: null, nodesToRemove: ['A'], strictRemove: false });
 		} else {
 			/** delete */
 			dom.utils.removeItem(this.controller.currentTarget);
@@ -201,11 +225,40 @@ function CreateHTML_modal({ lang, icons }) {
 			<button type="button" data-command="close" class="se-btn se-close-btn" title="${lang.close}" aria-label="${lang.close}">
 				${icons.cancel}
 			</button>
-			<span class="se-modal-title">CIAO ${lang.link_modal_title}</span>
+			<span class="se-modal-title">${lang.link_modal_title}</span>
 		</div>
-		<div class="se-anchor-editor"></div>
+		<div class="se-modal-body">
+			<div class="se-modal-form">
+				<div style="width: 100%; ">
+					<div>
+						<label style=" padding-bottom: 5px; padding-top: 5px;">Larghezza: </label>
+					</div>
+					<div>
+						<input id="larghezza" type="number" style="width: 80%; display: inline-block;" class="se-input-form _se_display_text " type="text" />
+					
+						<select name="select-larg" id="perc-select-larg" style="width: 15%; height: 32px;">
+						  	<option class="se-select-item" value="px">PX</option>
+							<option class="se-select-item" value="perc">%</option>
+						</select>
+					</div>
+					
+					<div>					
+						<label style=" padding-bottom: 5px; padding-top: 5px;">Altezza: </label>
+					</div>
+					<div>
+						<input id="altezza" type="number" style="width: 80%; display: inline-block;" class="se-input-form _se_display_text" type="text"  />
+					
+						<select name="select-alt" id="perc-select-alt" style="width: 15%; height: 32px;">
+<!--						  <option class="se-select-item" value="perc">%</option>-->
+						  	<option class="se-select-item" value="px">PX</option>
+						</select>
+					</div>					
+				</div>
+			</div>
+		</div>
 		<div class="se-modal-footer">
-			<button type="submit" class="se-btn-primary" title="${lang.submitButton}" aria-label="${lang.submitButton}">
+			<button type="submit" class="se-btn-primary" title="${lang.submitButton}" 
+			aria-label="${lang.submitButton}">
 				<span>${lang.submitButton}</span>
 			</button>
 		</div>
@@ -218,24 +271,11 @@ function CreateHTML_controller({ lang, icons }) {
 	const html = /*html*/ `
 	<div class="se-arrow se-arrow-up"></div>
 	<div class="link-content">
-		<span><a target="_blank" href=""></a>&nbsp;</span>
 		<div class="se-btn-group">
 			<button type="button" data-command="update" tabindex="-1" class="se-btn se-tooltip">
 				${icons.edit}
 				<span class="se-tooltip-inner">
 					<span class="se-tooltip-text">${lang.edit}</span>
-				</span>
-			</button>
-			<button type="button" data-command="copy" tabindex="-1" class="se-btn se-tooltip">
-				${icons.copy}
-				<span class="se-tooltip-inner">
-					<span class="se-tooltip-text">${lang.copy}</span>
-				</span>
-			</button>
-			<button type="button" data-command="unlink" tabindex="-1" class="se-btn se-tooltip se-icon-flip-rtl">
-				${icons.unlink}
-				<span class="se-tooltip-inner">
-					<span class="se-tooltip-text">${lang.unlink}</span>
 				</span>
 			</button>
 			<button type="button" data-command="delete" tabindex="-1" class="se-btn se-tooltip">
