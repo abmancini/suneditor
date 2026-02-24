@@ -74,8 +74,7 @@ class KLabel extends PluginModal {
 	 * @type {SunEditor.Hook.Event.Active}
 	 */
 	active(element) {
-
-		if (dom.check.isElement(element) && element.classList.contains('rect')) {
+		if (dom.check.isElement(element) && element.classList.contains('sun-rect')) {
 			dom.utils.addClass(element, 'on');
 			this.controller.open(element, null, { isWWTarget: false, initMethod: null, addOffset: null });
 			this.target = element;
@@ -100,10 +99,43 @@ class KLabel extends PluginModal {
 	modalOn(isUpdate) {
 		this.isUpdateState = isUpdate;
 //		this.anchor.on(isUpdate);
+		//==> Pulisce il pannello quando stiamo inserendo un nuovo rettangolo
+		if(this.#larghezzaElementTarget !=null) {
+			// @ts-ignore
+			const w = this.#larghezzaElementTarget.value;
+			if(this.controller ==null || this.controller.currentTarget ==null ) {
+				// @ts-ignore
+				this.#larghezzaElementTarget.value = '';
+			}
+		}
+		if(this.#altezzaElementTarget !=null) {
+			// @ts-ignore
+			const h = this.#altezzaElementTarget.value;
+			if(this.controller ==null || this.controller.currentTarget ==null ) {
+				// @ts-ignore
+				this.#altezzaElementTarget.value = '';
+			}
+		}
+		if(this.controller !=null && this.controller.currentTarget !=null ) {
+			const textNode = this.controller.currentTarget.childNodes[0];
+			const currentTarget = this.controller.currentTarget;
+			if(this.controller.currentTarget.parentNode !=null) {
+				const parentNode = /** @type {HTMLElement} */this.controller.currentTarget.parentNode;
+				// @ts-ignore
+				if(parentNode.offsetWidth != null) {
+					// @ts-ignore
+					this.#larghezzaElementTarget.value = parentNode.offsetWidth;
+				}
+				// @ts-ignore
+				if(parentNode.offsetHeight != null) {
+					// @ts-ignore
+					this.#altezzaElementTarget.value = parentNode.offsetHeight;
+				}
+			}
+		}
 	}
 
 	create(notText) {
-
 		const FigureEl = dom.utils.createElement('FIGURE', { class: 'se-flex-component se-input-component' });
 
 		const oA = /** @type {HTMLDivElement} */ (dom.utils.createElement('div'));
@@ -137,9 +169,9 @@ class KLabel extends PluginModal {
 		// oA.style.textAlign = 'center';
 		FigureEl.style.backgroundColor = '#f0f0f0';
 		// oA.style.border = '1px solid lightgray';
-		oA.classList.add('rect');
+		oA.classList.add('sun-rect');
 		oA.classList.add('sun-myrect');
-		oA.classList.add('sun-editor-editable');
+		//oA.classList.add('sun-editor-editable');
 		oA.innerHTML = 'ETICHETTA';
 
 		return FigureEl;
@@ -153,8 +185,6 @@ class KLabel extends PluginModal {
 		if (testB === null) return false;
 		if (!this.isUpdateState) {
 			const selectedFormats = this.format.getLines(); //In che sezione ci troviamo
-			//console.log('Formats: ', selectedFormats);
-
 			if (selectedFormats.length > 1) {
 				if (!this.html.insertNode(dom.utils.createElement(selectedFormats[0].nodeName, null, testB), { afterNode: null, skipCharCount: false }))
 					return true;
@@ -166,8 +196,6 @@ class KLabel extends PluginModal {
 			// set range
 			const textNode = this.controller.currentTarget.childNodes[0];
 			const currentTarget = this.controller.currentTarget;
-			//console.log('NODE: ', this.controller.currentTarget);
-			//console.log('PARENT: ', this.controller.currentTarget.parentNode);
 			const parentN=this.controller.currentTarget.parentNode;
 			if(parentN) {
 				// @ts-ignore
@@ -195,8 +223,7 @@ class KLabel extends PluginModal {
 				// @ts-ignore
 				parentN.style.height = h+'px';
 				// @ts-ignore
-				parentN.style.lineHeight = h+'px';
-
+				currentTarget.style.lineHeight = h+'px';
 				this.selection.setRange(textNode, 0, textNode, textNode.textContent.length);
 			}
 		}
@@ -213,9 +240,10 @@ class KLabel extends PluginModal {
 		this.controller.close();
 		this.init();
 	}
-	init() {
 
+	init() {
 	}
+
 	/**
 	 * @hook Modules.Controller
 	 * @type {SunEditor.Hook.Controller.Action}
@@ -226,7 +254,8 @@ class KLabel extends PluginModal {
 			this.modal.open();
 		} else {
 			/** delete */
-			dom.utils.removeItem(this.controller.currentTarget);
+			dom.utils.removeItem(this.controller.currentTarget.parentNode);
+			this.controller.close();
 			this.controller.currentTarget = null;
 			this.editor.focus();
 			this.history.push(false);
@@ -249,7 +278,7 @@ function CreateHTML_modal({ lang, icons }) {
 			<button type="button" data-command="close" class="se-btn se-close-btn" title="${lang.close}" aria-label="${lang.close}">
 				${icons.cancel}
 			</button>
-			<span class="se-modal-title">${lang.link_modal_title}</span>
+			<span class="se-modal-title">Rettangolo Etichetta</span>
 		</div>
 		<div class="se-modal-body">
 			<div class="se-modal-form">
@@ -260,7 +289,7 @@ function CreateHTML_modal({ lang, icons }) {
 					<div>
 						<input id="larghezza" type="number" style="width: 80%; display: inline-block;" class="se-input-form _se_display_text " type="text" />
 					
-						<select name="select-larg" id="perc-select-larg" style="width: 15%; height: 32px;">
+						<select name="select-larg" id="perc-select-larg" style="width: 15%; height: 32px; display: inline-block;">
 						  	<option class="se-select-item" value="px">PX</option>
 							<option class="se-select-item" value="perc">%</option>
 						</select>
@@ -272,7 +301,7 @@ function CreateHTML_modal({ lang, icons }) {
 					<div>
 						<input id="altezza" type="number" style="width: 80%; display: inline-block;" class="se-input-form _se_display_text" type="text"  />
 					
-						<select name="select-alt" id="perc-select-alt" style="width: 15%; height: 32px;">
+						<select name="select-alt" id="perc-select-alt" style="width: 15%; height: 32px; display: inline-block;">
 <!--						  <option class="se-select-item" value="perc">%</option>-->
 						  	<option class="se-select-item" value="px">PX</option>
 						</select>
